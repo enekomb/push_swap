@@ -6,51 +6,47 @@
 /*   By: emunoz <emunoz@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 12:23:41 by emunoz            #+#    #+#             */
-/*   Updated: 2024/02/28 15:16:46 by emunoz           ###   ########.fr       */
+/*   Updated: 2026/12/30 15:00:00 by emunoz           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-void	push_swap(int size, int *nums)
+#define MAX_FEW_NUMBERS 5
+
+static void	sort_numbers(int *numbers, int count)
 {
-	t_stack	*a;
-	t_stack	*b;
+	t_stacks	stacks;
 
-	a = NULL;
-	b = NULL;
-
-	create_stack(&a, nums, size);
-	/* print_stack(&a, &b); */
-	if (is_sorted(&a) == 0)
-		return ;
-	if (size == 2)
-		sort_two(&a);
-	if (size == 3)
-		sort_three(&a);
-	if (size == 4)
-		sort_four(&a, &b);
-	if (size == 5)
-		sort_five(&a, &b);
-	if (size > 5)
+	stacks.a = create_stack(numbers, count);
+	stacks.b = NULL;
+	if (stacks.a && !is_sorted(stacks.a))
 	{
-		quick_sort(nums, 0, size - 1);
-		chunk_sort(&a, &b, nums);
+		if (count <= MAX_FEW_NUMBERS)
+			sort_few_numbers(&stacks);
+		else
+		{
+			sort_array(numbers, count);
+			sort_many_numbers(&stacks, numbers, count);
+		}
 	}
-	/* print_stack(&a, &b); */
-	free_stack(a), free_stack(b), free(nums);
+	free_stack(stacks.a);
 }
 
-int	main(int argc, char *argv[])
+int	main(int argc, char **argv)
 {
-	int	*nums;
+	const int	count = argc - 1;
+	int			*numbers;
 
-	if (argc < 2)
-		return (0);
-	nums = check_args(argc, argv);
-	if (argc > 2)
-		push_swap((argc - 1), nums);
-	else
-		free(nums);
-	return (0);
+	if (count < 1)
+		return (EXIT_SUCCESS);
+	numbers = read_numbers(count, argv + 1);
+	if (!numbers)
+	{
+		write_text(STDERR_FILENO, "Error\n");
+		return (EXIT_FAILURE);
+	}
+	sort_numbers(numbers, count);
+	free(numbers);
+	return (EXIT_SUCCESS);
 }

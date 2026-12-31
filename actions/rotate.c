@@ -6,40 +6,39 @@
 /*   By: emunoz <emunoz@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/04/25 17:38:28 by emunoz            #+#    #+#             */
-/*   Updated: 2024/02/28 15:42:53 by emunoz           ###   ########.fr       */
+/*   Updated: 2026/12/30 15:00:00 by emunoz           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../push_swap.h"
 
-char	*rotate_a(t_stack **stack)
+/* The top goes to the bottom. */
+static void	rotate(t_node **stack)
 {
-	t_stack	*last;
+	t_node	*old_top;
+	t_node	*bottom;
 
-	if (*stack == NULL || (*stack)->next == NULL)
-		return (0);
-	last = *stack;
-	while (last->next != NULL)
-		last = last->next;
-	last->next = *stack;
-	(*stack)->prev = last;
-	*stack = (*stack)->next;
-	(*stack)->prev->next = NULL;
-	(*stack)->prev = NULL;
-	fix_index(stack);
-	return ("ra\n");
+	old_top = *stack;
+	if (!old_top || !old_top->next)
+		return ;
+	bottom = old_top;
+	while (bottom->next)
+		bottom = bottom->next;
+	*stack = old_top->next;
+	(*stack)->previous = NULL;
+	bottom->next = old_top;
+	old_top->previous = bottom;
+	old_top->next = NULL;
 }
 
-char	*rotate_b(t_stack **stack)
+void	rotate_a(t_stacks *stacks)
 {
-	if (rotate_a(stack))
-		return ("rb\n");
-	return (0);
+	rotate(&stacks->a);
+	write_text(STDOUT_FILENO, "ra\n");
 }
 
-char	*rotate(t_stack **a, t_stack **b)
+void	rotate_b(t_stacks *stacks)
 {
-	if (rotate_a(a) && rotate_b(b))
-		return ("rr");
-	return (0);
+	rotate(&stacks->b);
+	write_text(STDOUT_FILENO, "rb\n");
 }

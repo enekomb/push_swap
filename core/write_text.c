@@ -1,34 +1,24 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_print_stack.c                                   :+:      :+:    :+:   */
+/*   write_text.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: emunoz <emunoz@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2023/04/26 10:29:02 by emunoz            #+#    #+#             */
-/*   Updated: 2024/02/21 12:35:42 by emunoz           ###   ########.fr       */
+/*   Created: 2022/12/03 18:42:35 by emunoz            #+#    #+#             */
+/*   Updated: 2026/12/30 15:00:00 by emunoz           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../push_swap.h"
 
-void	print_stack(t_stack **a, t_stack **b)
+void	write_text(int file_descriptor, const char *text)
 {
-	t_stack	*print_a;
-	t_stack	*print_b;
+	size_t	length;
 
-	print_a = *a;
-	print_b = *b;
-	ft_printf("stack a\n");
-	while (print_a != NULL)
-	{
-		ft_printf("num: %d, index: %d\n", print_a->num, print_a->index);
-		print_a = print_a->next;
-	}
-	ft_printf("stack b\n");
-	while (print_b != NULL)
-	{
-		ft_printf("num: %d, index: %d\n", print_b->num, print_b->index);
-		print_b = print_b->next;
-	}
+	length = 0;
+	while (text[length])
+		length++;
+	if (write(file_descriptor, text, length) < 0)
+		return ;
 }

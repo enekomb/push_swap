@@ -6,35 +6,39 @@
 /*   By: emunoz <emunoz@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/04/25 17:38:23 by emunoz            #+#    #+#             */
-/*   Updated: 2024/02/28 15:34:29 by emunoz           ###   ########.fr       */
+/*   Updated: 2026/12/30 15:00:00 by emunoz           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../push_swap.h"
 
-char	*push_a(t_stack **src, t_stack **dst)
+/* Moves the top of one stack to the top of the other. */
+static void	push(t_node **source, t_node **destination)
 {
-	t_stack	*temp;
+	t_node	*node;
 
-	if (*src == NULL)
-		return (0);
-	temp = (*src)->next;
-	if (temp)
-		temp->prev = NULL;
-	(*src)->next = *dst;
-	if (*dst)
-		(*dst)->prev = *src;
-	(*src)->prev = NULL;
-	*dst = *src;
-	*src = temp;
-	fix_index(src);
-	fix_index(dst);
-	return ("pa\n");
+	node = *source;
+	*source = node->next;
+	if (*source)
+		(*source)->previous = NULL;
+	node->next = *destination;
+	if (*destination)
+		(*destination)->previous = node;
+	*destination = node;
 }
 
-char	*push_b(t_stack **src, t_stack **dst)
+void	push_a(t_stacks *stacks)
 {
-	if (push_a(src, dst))
-		return ("pb\n");
-	return (0);
+	if (!stacks->b)
+		return ;
+	push(&stacks->b, &stacks->a);
+	write_text(STDOUT_FILENO, "pa\n");
+}
+
+void	push_b(t_stacks *stacks)
+{
+	if (!stacks->a)
+		return ;
+	push(&stacks->a, &stacks->b);
+	write_text(STDOUT_FILENO, "pb\n");
 }

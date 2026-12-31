@@ -1,80 +1,51 @@
 # **************************************************************************** #
 #                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: emunoz <emunoz@student.42.fr>              +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2023/04/25 17:34:26 by emunoz            #+#    #+#              #
-#    Updated: 2024/02/23 09:02:20 by emunoz           ###   ########.fr        #
+#                                                          :::      ::::::::   #
+#   Makefile                                             :+:      :+:    :+:   #
+#                                                      +:+ +:+         +:+     #
+#   By: emunoz <emunoz@student.42.fr>                +#+  +:+       +#+        #
+#                                                  +#+#+#+#+#+   +#+           #
+#   Created: 2023/04/25 17:34:26 by emunoz              #+#    #+#             #
+#   Updated: 2026/12/30 15:00:00 by emunoz             ###   ########.fr       #
 #                                                                              #
 # **************************************************************************** #
 
-NAME  		=  push_swap
+NAME		= push_swap
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+BUILD		= build
+SOURCES		= main.c \
+			  actions/push.c \
+			  actions/reverse_rotate.c \
+			  actions/rotate.c \
+			  actions/swap.c \
+			  algorithm/sort_array.c \
+			  algorithm/sort_few_numbers.c \
+			  algorithm/sort_many_numbers.c \
+			  core/read_numbers.c \
+			  core/stack.c \
+			  core/write_text.c
+OBJECTS		= $(SOURCES:%.c=$(BUILD)/%.o)
 
-CC 	  		=  gcc
-CFLAGS 		= -Wall -Wextra -Werror
+all: $(NAME)
 
-CORE		= 	main.c  						\
-				core/check_args.c 				\
-				core/create_stack.c 			\
-				core/print_stack.c  			\
-				core/is_sorted.c  				\
-				algorithm/sort_stack.c 		\
-				algorithm/quick_sort.c 		\
-				algorithm/final_sort.c 		\
+$(NAME): $(OBJECTS)
+	$(CC) $(CFLAGS) $^ -o $@
 
-ACTIONS		= 	actions/push.c					\
-				actions/reverse.c 				\
-				actions/rotate.c 				\
-				actions/swap.c  				\
-				
-UTILS  		= 	utils/ft_atoi.c 				\
-				utils/ft_putstr_fd.c 			\
-				utils/stack_utils.c 			\
-				utils/free_stack.c 				\
+$(BUILD)/%.o: %.c push_swap.h
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-PRINTF 		= printf
-
-RM			= rm -rf
-
-Y = "\033[33m"
-R = "\033[31m"
-G = "\033[32m"
-B = "\033[34m"
-X = "\033[0m"
-UP = "\033[A"
-CUT = "\033[K"
-
-OBJS	= $(CORE:.c=.o) $(ACTIONS:.c=.o) $(UTILS:.c=.o)
-
-all:		$(NAME)
-
-%.o: %.c
-		@$(CC) $(CFLAGS) -c -o $@ $<
-		@printf $(UP)$(CUT)
-		@echo $(Y)Compiling [$<]...$(X)
-
-$(NAME): $(OBJS)
-				@printf $(UP)$(CUT)		
-				@echo $(Y)Compiling [$(NAME)]...$(X)
-				@echo $(G)Finished [$(NAME)]$(X)
-				make -C $(PRINTF)
-				@$(CC) $(CFLAGS) -o $@ $^ $(PRINTF)/libftprintf.a
-
+test: $(NAME)
+	python3 test/test_push_swap.py
 
 clean:
-	@make -C $(PRINTF) clean
-	@$(RM) $(OBJS)
-	@echo $(R)Removed [$(OBJS)]$(X)
+	rm -rf $(BUILD)
 
-fclean:
-	@make -C $(PRINTF) fclean
-	@$(RM) $(OBJS)
-	@$(RM) $(NAME)
-	@echo $(R)Removed [$(OBJS)]$(X)
-	@echo $(R)Removed [$(NAME)]$(X)
+fclean: clean
+	rm -f $(NAME)
 
-re:			fclean all
+re: fclean
+	$(MAKE) all
 
-.PHONY:		all clean fclean re
+.PHONY: all test clean fclean re
