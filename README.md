@@ -39,8 +39,8 @@ that 13: the chunk is always the same size, so with long lists I go round and ro
 | 100 | about 850 |
 | 500 | about 10,000 |
 
-I tried letting the chunk grow with the list. With 500 numbers it drops to about 5,100. It is the same idea with a better chosen
-number.
+I tried with other sizes. With chunks of 21, 500 numbers take about 9,400 moves: it helps, but finding each chunk still takes too
+many turns.
 
 ## Try it
 
