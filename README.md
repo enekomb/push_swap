@@ -1,76 +1,78 @@
-# push_swap — Sorting Algorithm in C
+# push_swap
 
-> 42 Urduliz — Common Core project
+**Sorting numbers when almost everything is forbidden.**
 
-Sorts a stack of integers using the minimum number of operations with only two stacks (`a` and `b`) and a limited set of instructions.
+42 Urduliz · February 2024 · Solo · C, algorithms
 
----
+![My program against five other algorithms, each with its two stacks](.github/cover.webp)
 
-## Operations
+## The brief
 
-| Op | Description |
+You have a stack of shuffled numbers, A, and an empty one, B. You can only do eleven things: swap the top two, move the top one to
+the other stack, or rotate a stack. You cannot look in the middle or put a number where you like. It has to be sorted in as few
+moves as possible.
+
+| Moves | What they do |
 |---|---|
-| `sa` / `sb` | Swap top two elements of stack a/b |
-| `pa` / `pb` | Push top of b to a / top of a to b |
-| `ra` / `rb` | Rotate stack a/b upward |
-| `rra` / `rrb` | Reverse rotate stack a/b |
-| `ss` / `rr` / `rrr` | Combined operations |
+| `sa` `sb` `ss` | Swap the top two of A, of B, or of both |
+| `pa` `pb` | Move the top one to A, or to B |
+| `ra` `rb` `rr` | Rotate upwards: the top one goes to the bottom |
+| `rra` `rrb` `rrr` | Rotate downwards: the bottom one goes to the top |
 
-## Build & Run
+## My solution
+
+1. **Know the ending before you start.** I sort a copy of the list with quicksort. That does not count as a move, and it tells me
+   which place each number should take.
+2. **Move to B in chunks.** I go for the smallest ones in groups of 13. If the top one is in the group, it goes to B. If not, I rotate.
+3. **Come back in order.** From B I always pick the largest, rotating the short way round.
+
+For five numbers or fewer there are hand-made routes, which cost far less.
+
+## Is it any good?
+
+It depends on how many numbers you give it. With 100 it beats radix, the classic solution. With 500 it loses, and the reason is
+that 13: the chunk is always the same size, so with long lists I go round and round for nothing.
+
+| Numbers | Moves, on average |
+|---|---|
+| 5 | 7 (10 at most) |
+| 100 | about 850 |
+| 500 | about 10,000 |
+
+I tried letting the chunk grow with the list. With 500 numbers it drops to about 5,100. It is the same idea with a better chosen
+number.
+
+## Try it
 
 ```bash
+git clone https://github.com/enekomb/push_swap.git
+cd push_swap
 make
 ./push_swap 5 2 8 1 3
 ```
 
-Check with the included tester:
-```bash
-python3 tester.py
-```
+It writes the moves, one on each line. `make test` follows them and checks the result: every order of up to 5 numbers, and random
+lists of 6, 100 and 500. It needs Python 3.
 
-## Algorithm
+| System | What you need |
+|---|---|
+| Linux | `sudo apt install build-essential git python3` on Debian or Ubuntu |
+| macOS | `xcode-select --install` |
+| Windows | [WSL](https://learn.microsoft.com/windows/wsl/install), and then the same as on Linux |
 
-Uses a **quicksort-based approach** with optimization for small sets (≤5 elements handled with hardcoded optimal paths). For larger sets, recursively partitions using a pivot and moves chunks between stacks.
-
-Performance targets:
-- 3 numbers: ≤ 3 ops
-- 5 numbers: ≤ 12 ops
-- 100 numbers: ≤ 700 ops
-- 500 numbers: ≤ 5500 ops
-
-## Project Structure
+## The code
 
 ```
-push_swap/
-├── algorithm/       # Quicksort and final sort logic
-├── actions/         # push, swap, rotate, reverse_rotate
-├── core/            # Argument validation, stack creation
-├── utils/           # Free, atoi, helpers
-├── printf/          # Embedded ft_printf
-├── push_swap.h
-└── Makefile
+main.c        Reads the numbers and chooses the algorithm
+push_swap.h   Types and functions shared by all the files
+actions/      swap, push, rotate and reverse_rotate: the only allowed moves
+algorithm/    Up to five numbers, more than five, and quicksort for the sorted copy
+core/         Checks the numbers, keeps the stack as a linked list and writes
+test/         Follows the moves and checks the result
 ```
-
-## Skills
-
-`C` `Algorithms` `Data Structures` `Stack` `Sorting` `Optimization`
 
 ---
 
-## Academic Integrity
+After handing it in I have gone over it with the help of AI (Claude Code). If you are at 42, read it to understand it, but write your own: that is what the project is for.
 
-This repository is shared for **educational and portfolio purposes only**.
-
-**For 42 students:**
-- Do not copy this code for your own project submissions
-- Use it as a reference to understand concepts and approaches
-- Write your own original solution — that is the only way to actually learn
-
-*42's core values are learning through practice, peer collaboration, and genuine problem-solving.*
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE) for details.
-Copyright (c) 2026 Eneko Muñoz Bordona
+[MIT](LICENSE) · Eneko Muñoz Bordona
